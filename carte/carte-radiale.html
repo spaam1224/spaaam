@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap">
+<style>
+html,body{margin:0;background:#fff}
+svg{display:block}
+text{font-family:Poppins,"DejaVu Sans",sans-serif}
+.box{fill:#e04fbd}
+.boxt{fill:#fff;font-weight:600;font-size:21px}
+.pill{fill:#f2b6e4;stroke:#d98ccd;stroke-width:1.5}
+.pillt{fill:#3a1f35;font-weight:600;font-size:14px}
+.ln{stroke:#8a8a8a;stroke-width:2}
+</style></head><body>
+<svg id="m" width="1600" height="900" viewBox="0 0 1600 900"></svg>
+<script>
+const B=[
+ ['Initialisation',['Besoin','Objectifs SMART','Périmètre','Charte de projet']],
+ ['Planification',['WBS','Gantt','Chemin critique','Budget']],
+ ['Exécution',['Kick-off','Équipe','Production','Qualité']],
+ ['Suivi et contrôle',['Indicateurs','Tableau de bord','Écarts','Changements']],
+ ['Clôture',['Recette','Bilan','Retour d\'expérience','Archivage']],
+ ['Les risques',['Identifier','Évaluer','Traiter','Surveiller']],
+ ['Les acteurs',['Sponsor','MOA','MOE','Chef de projet']],
+ ['Les méthodes',['Cycle en V','Scrum','Kanban','Hybride']],
+ ['Les outils',['MS Project','Jira','Trello','Matrice RACI']],
+ ['Le triangle QCD',['Qualité','Coût','Délai']],
+];
+const NS='http://www.w3.org/2000/svg',s=document.getElementById('m');
+const el=(t,a,p=s)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n};
+const CX=800,CY=450,RX=380,RY=272,LR=175;
+const lines=el('g',{}),nodes=el('g',{});
+function pill(x,y,txt){
+  const g=el('g',{},nodes);const r=el('rect',{class:'pill',rx:15,height:30,y:y-15},g);
+  const t=el('text',{class:'pillt',x,y:y+5,'text-anchor':'middle'},g);t.textContent=txt;
+  const w=t.getComputedTextLength()+26;r.setAttribute('x',x-w/2);r.setAttribute('width',w);
+}
+function measure(txt,cls){const t=el('text',{class:cls},s);t.textContent=txt;const w=t.getComputedTextLength();t.remove();return w}
+B.forEach(([name,leaves],i)=>{
+  const a=-Math.PI/2+Math.PI/10+i*2*Math.PI/B.length;
+  const ca=Math.cos(a),sa=Math.sin(a);
+  const bx=CX+RX*ca,by=CY+RY*sa;
+  const bw=measure(name,'boxt')+40;
+  el('line',{class:'ln',x1:CX,y1:CY,x2:bx,y2:by},lines);
+  const out=ca>=0?1:-1, n=leaves.length;
+  leaves.forEach((l,j)=>{
+    const pw=measure(l,'pillt')+26;
+    let lx,ly;
+    if(Math.abs(sa)>0.9){ // top / bottom: 2 x 2 grid, pushed outward
+      const r=Math.floor(j/2),c=j%2, vs=sa>0?1:-1;
+      lx=bx+out*(c?175:20)+(r?out*25:0); ly=by+vs*(78+r*46);
+    } else {               // sides: stacked column, slightly staggered
+      lx=bx+out*(bw/2+80+pw/2+(j%2?18:0)); ly=by+(j-(n-1)/2)*34;
+    }
+    el('line',{class:'ln',x1:bx,y1:by,x2:lx,y2:ly,'stroke-width':1.5},lines);
+    pill(lx,ly,l);
+  });
+  const g=el('g',{},nodes);el('rect',{class:'box',height:46,y:by-23,x:bx-bw/2,width:bw},g);
+  const t=el('text',{class:'boxt',x:bx,y:by+7,'text-anchor':'middle'},g);t.textContent=name;
+});
+el('circle',{cx:CX,cy:CY,r:98,fill:'#d6408a'},nodes);
+[['LA GESTION',CY-6],['DE PROJET',CY+28]].forEach(([t,y])=>{const x=el('text',{x:CX,y,'text-anchor':'middle',fill:'#fff','font-weight':800,'font-size':27},nodes);x.textContent=t});
+</script></body></html>
